@@ -6,6 +6,7 @@ local WM         = WINDOW_MANAGER
 local CC         = CruxCounter
 local Orbit      = CruxCounter_Orbit
 local Ring       = CruxCounter_Ring
+local logger     = CC.Logger
 
 --- @class CruxCounter_Aura
 --- @field New fun(self, control: any)
@@ -97,11 +98,11 @@ end
 --- @return nil
 function CruxCounter_Aura:SetHandlers()
     self.control.OnMoveStop = function()
-        CC.Debug:Trace(3, "Aura OnMoveStop")
+        logger:Verbose("Aura OnMoveStop")
         local centerX, centerY = self.control:GetCenter()
         local parentCenterX, parentCenterY = self.control:GetParent():GetCenter()
         local top, left = centerY - parentCenterY, centerX - parentCenterX
-        CC.Debug:Trace(3, "Top: <<1>> Left: <<2>>", top, left)
+        logger:Verbose("Top: %d Left: %d", top, left)
         CC.Settings:SavePosition(top, left)
     end
 
@@ -155,7 +156,7 @@ end
 --- Update the elements with a new count
 --- @return nil
 function CruxCounter_Aura:UpdateCount(count)
-    CC.Debug:Trace(1, "Updating Aura count to <<1>>", count)
+    logger:Verbose("Updating Aura count to", count)
     self.count:SetText(count)
     self.orbit:UpdateCount(count)
     self.ring:UpdateCount(count)
@@ -165,7 +166,7 @@ end
 --- @param movable boolean True enable moving
 --- @return nil
 function CruxCounter_Aura:SetMovable(movable)
-    CC.Debug:Trace(2, "Setting movable <<1>>", movable)
+    logger:Verbose("Setting movable", movable)
     self.locked = not movable
     self.control:SetMovable(movable)
 end

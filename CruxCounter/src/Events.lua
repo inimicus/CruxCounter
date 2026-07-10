@@ -2,9 +2,10 @@
 -- Init.lua
 -- -----------------------------------------------------------------------------
 
-local EM    = EVENT_MANAGER
-local CC    = CruxCounter
-local M     = {}
+local EM     = EVENT_MANAGER
+local CC     = CruxCounter
+local M      = {}
+local logger = CC.Logger
 
 --- @type integer Crux ability ID
 M.abilityId = 184220
@@ -117,7 +118,7 @@ end
 --- Registers event manager events.
 --- @return nil
 function M:RegisterEvents()
-    CC.Debug:Trace(2, "Registering events...")
+    logger:Verbose("Registering events...")
 
     -- Ability updates
     self:Listen("EffectChanged", EVENT_EFFECT_CHANGED, onEffectChanged)

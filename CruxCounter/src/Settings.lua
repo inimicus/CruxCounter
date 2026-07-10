@@ -8,6 +8,7 @@ local M                   = {}
 
 local gameSounds          = SOUNDS
 local sounds              = {}
+local logger              = CC.Logger
 
 local rotationSpeedFactor = 24000
 
@@ -74,7 +75,7 @@ M.defaults       = {
 --- @param left number Left position
 --- @return nil
 function M:SavePosition(top, left)
-    CC.Debug:Trace(2, "Saving position <<1>> x <<2>>", top, left)
+    logger:Info("Saving position %d x %d", top, left)
     self.settings.top = top
     self.settings.left = left
 end
@@ -303,7 +304,7 @@ local function setElementEnabled(element, enabled)
     elseif element == "number" then
         CruxCounter_Display:SetNumberEnabled(enabled)
     else
-        CC.Debug:Trace(0, "Invalid element '<<1>>' specified for element display setting", element)
+        logger:Error("Invalid element '%s' specified for element display setting", element)
         return
     end
 
@@ -328,7 +329,7 @@ local function setElementRotate(element, rotate)
     elseif element == "runes" then
         CruxCounter_Display.orbit:SetRotationEnabled(rotate)
     else
-        CC.Debug:Trace(0, "Invalid element '<<1>>' specified for rotation setting", element)
+        logger:Error("Invalid element '%s' specified for rotation setting", element)
         return
     end
 
@@ -356,7 +357,7 @@ local function setElementColor(element, color)
     elseif element == "number" then
         CruxCounter_Display:SetNumberColor(color)
     else
-        CC.Debug:Trace(0, "Invalid element '<<1>>' specified for color setting", element)
+        logger:Error("Invalid element '%s' specified for color setting", element)
         return
     end
 
@@ -422,7 +423,7 @@ local function getRotationSpeed()
     local inverted = rotationSpeedFactor - speed
     local percent = inverted / rotationSpeedFactor
 
-    CC.Debug:Trace(3, "Speed: <<1>>, Inverted: <<2>>, Percent: <<3>>", speed, inverted, percent)
+    logger:Verbose("Speed: %d, Inverted: %d, Percent: %d", speed, inverted, percent)
 
     return percent * 100
 end
@@ -437,7 +438,7 @@ local function setRotationSpeed(value)
 
     CruxCounter_Display.orbit:SetRotationDuration(speed)
 
-    CC.Debug:Trace(3, "Value: <<1>>, Speed: <<2>>", value, speed)
+    logger:Verbose("Value: %d, Speed: %d", value, speed)
 end
 
 --- @type table Options for Style settings
@@ -1065,7 +1066,7 @@ function M:Setup()
     })
     LAM:RegisterOptionControls(addon.name, optionsData)
 
-    CC.Debug:Trace(2, "Finished InitSettings()")
+    logger:Info("Finished InitSettings()")
 end
 
 CC.Settings = M

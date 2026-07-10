@@ -2,15 +2,16 @@
 -- Interface.lua
 -- -----------------------------------------------------------------------------
 
-local CC = CruxCounter
-local M  = {}
+local CC     = CruxCounter
+local M      = {}
+local logger = CC.Logger
 
 --- Play a sound at a specific volume
 --- @param sound string Name of the sound
 --- @param volume number Playback volume from 0-100%
 --- @return nil
 function M:PlaySound(sound, volume)
-    CC.Debug:Trace(3, "Playing sound <<1>> at volume <<2>>", sound, volume)
+    logger:Verbose("Playing sound %s at volume %d", sound, volume)
 
     --- Use variable for loop purposes only
     --- @diagnostic disable:unused-local
