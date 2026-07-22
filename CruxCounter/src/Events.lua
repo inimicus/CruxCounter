@@ -51,14 +51,9 @@ local function onPlayerChanged()
     M:UpdateCombatState()
 
     for i = 1, GetNumBuffs("player") do
-        --- buffIndex wants luaindex so passing integer emits a warning
-        --- @diagnostic disable-next-line: param-type-mismatch
         local _, _, _, _, stackCount, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
         if abilityId == M.abilityId then
-            -- stackCount is seen as type `stackCount`, but should be `integer`
-            -- fix in annotation
-            CC.State:SetStacks(stackCount --[[@as integer]], false)
-
+            CC.State:SetStacks(stackCount, false)
             return
         end
     end
@@ -70,7 +65,7 @@ end
 --- Update combat state with current value
 --- @return nil
 function M:UpdateCombatState()
-    onCombatChanged(nil, IsUnitInCombat("player") --[[@as boolean]])
+    onCombatChanged(nil, IsUnitInCombat("player"))
 end
 
 --- Wrap EVENT_MANAGER:RegisterForEvent function
@@ -141,6 +136,24 @@ function M:RegisterEvents()
     if CC.Settings:Get("hideOutOfCombat") then
         self:RegisterForCombat()
     end
+end
+
+function M:UnregisterEvents()
+    logger:Verbose("Unregistering events...")
+
+    -- Ability updates
+    self:Unlisten("EffectChanged", EVENT_EFFECT_CHANGED)
+
+    -- Life or death
+    self:Unlisten("PlayerDead", EVENT_PLAYER_DEAD)
+    self:Unlisten("PlayerAlive", EVENT_PLAYER_ALIVE)
+
+    -- Zone change or load
+    self:Unlisten("PlayerActivated", EVENT_PLAYER_ACTIVATED)
+    self:Unlisten("ZoneUpdated", EVENT_ZONE_UPDATE)
+
+    -- Combat state
+    self:UnregisterForCombat()
 end
 
 CC.Events = M

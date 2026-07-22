@@ -25,6 +25,7 @@ src/Settings.lua
 src/Interface.lua
 src/State.lua
 src/Events.lua
+src/Activation.lua
 src/Init.lua
 
 src/elements/Ring.lua

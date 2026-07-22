@@ -15,6 +15,9 @@ M.maxStacks = 3
 --- @type boolean True when the player is in combat
 M.inCombat  = false
 
+--- @type boolean True when crux counter is active
+M.enabled   = false
+
 -- -----------------------------------------------------------------------------
 -- Stacks State
 -- -----------------------------------------------------------------------------
@@ -71,6 +74,22 @@ end
 --- @return nil
 function M:SetInCombat(inCombat)
     self.inCombat = inCombat
+end
+
+function M:Enable()
+    logger:Verbose("Enable")
+    if self.enabled then return end
+    CC.Events:RegisterEvents()
+    CruxCounter_Display:ApplySettings()
+    self.enabled = true
+end
+
+function M:Disable()
+    logger:Verbose("Disable")
+    if not self.enabled then return end
+    CC.Events:UnregisterEvents()
+    CruxCounter_Display:RemoveSceneFragments()
+    self.enabled = false
 end
 
 CC.State = M
