@@ -2,8 +2,9 @@
 -- State.lua
 -- -----------------------------------------------------------------------------
 
-local M     = {}
-local CC    = CruxCounter
+local M      = {}
+local CC     = CruxCounter
+local logger = CC.Logger
 
 --- @type integer Current number of Crux stacks
 M.stacks    = 0
@@ -13,6 +14,9 @@ M.maxStacks = 3
 
 --- @type boolean True when the player is in combat
 M.inCombat  = false
+
+--- @type boolean True when crux counter is active
+M.enabled   = false
 
 -- -----------------------------------------------------------------------------
 -- Stacks State
@@ -31,22 +35,22 @@ function M:SetStacks(count, playSound)
 
     -- Do nothing if stack count hasn't changed
     if count == previousStacks then
-        CC.Debug:Trace(2, "Crux Unchanged: <<1>> -> <<2>>", previousStacks, count)
+        logger:Verbose("Crux Unchanged: %d -> %d", previousStacks, count)
         return
     end
 
-    CC.Debug:Trace(2, "Updating Crux: <<1>> -> <<2>>", previousStacks, count)
+    logger:Verbose("Updating Crux: %d -> %d", previousStacks, count)
     CruxCounter_Display:UpdateCount(count)
 
     local soundToPlay
     if count < previousStacks then
-        CC.Debug:Trace(1, "Crux Lost: <<1>> -> <<2>>", previousStacks, count)
+        logger:Verbose("Crux Lost: %d -> %d", previousStacks, count)
         soundToPlay = "cruxLost"
     elseif count > previousStacks and count < self.maxStacks then
-        CC.Debug:Trace(1, "Crux Gained: <<1>> -> <<2>>", previousStacks, count)
+        logger:Verbose("Crux Gained: %d -> %d", previousStacks, count)
         soundToPlay = "cruxGained"
     else
-        CC.Debug:Trace(1, "Max Crux: <<1>> -> <<2>>", previousStacks, count)
+        logger:Verbose("Max Crux: %d -> %d", previousStacks, count)
         soundToPlay = "maxCrux"
     end
 
@@ -70,6 +74,22 @@ end
 --- @return nil
 function M:SetInCombat(inCombat)
     self.inCombat = inCombat
+end
+
+function M:Enable()
+    logger:Verbose("Enable")
+    if self.enabled then return end
+    CC.Events:RegisterEvents()
+    CruxCounter_Display:ApplySettings()
+    self.enabled = true
+end
+
+function M:Disable()
+    logger:Verbose("Disable")
+    if not self.enabled then return end
+    CC.Events:UnregisterEvents()
+    CruxCounter_Display:RemoveSceneFragments()
+    self.enabled = false
 end
 
 CC.State = M
